@@ -148,8 +148,11 @@ svg { flex: none; }
 .btn:active:not(:disabled) { scale: 0.97; }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn.primary { background: var(--brand); color: #fff; }
+/* quiet button for secondary actions, outlined in cream on the tartan */
+.btn.ghost { background: transparent; color: var(--cream); box-shadow: inset 0 0 0 1.5px rgba(255, 242, 209, 0.7); }
 @media (hover: hover) {
   .btn.primary:hover:not(:disabled) { background: var(--brand-hover); }
+  .btn.ghost:hover { background: rgba(255, 242, 209, 0.12); }
 }
 
 /* ── tartan and starbursts (decorative, never take a tap) ── */

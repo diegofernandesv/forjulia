@@ -48,7 +48,7 @@ export function Weekend({ city, onBook }) {
 
 /* ──────────────────────────── Ticket ───────────────────────────── */
 
-export function Ticket({ cityId, weekendId }) {
+export function Ticket({ cityId, weekendId, onReset }) {
   const city = CITIES.find((c) => c.id === cityId)
   const weekend = CONFIG.weekends.find((w) => w.id === weekendId)
   useEffect(() => {
@@ -108,6 +108,9 @@ export function Ticket({ cityId, weekendId }) {
       <p className="hand signoff">
         {CONFIG.fromName} <HeartIcon size={18} filled />
       </p>
+      <button className="btn ghost" onClick={onReset}>
+        Start over
+      </button>
     </section>
   )
 }

@@ -97,7 +97,16 @@ export default function App() {
           <Weekend city={city} onBook={(w) => set({ weekendId: w, screen: 'ticket' })} />
         )}
 
-        {screen === 'ticket' && city && <Ticket cityId={cityId} weekendId={weekendId} />}
+        {screen === 'ticket' && city && (
+          <Ticket
+            cityId={cityId}
+            weekendId={weekendId}
+            onReset={() => {
+              setIntroPage(0)
+              setState(EMPTY)
+            }}
+          />
+        )}
       </main>
     </>
   )
