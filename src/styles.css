@@ -1,0 +1,598 @@
+/*
+  Wrapping-paper theme, from the Figma design.
+  Ground: green tartan with big red and cream starbursts that glide between screens.
+  Palette: white and cream on the tartan; cranberry, wine and berry bursts; white cards with ink text.
+  Type: Awesome Serif Italic for headings and buttons, Indie Flower for the handwritten bits
+    (it has one weight, so it gets a thin outline to look bolder), Inter on the boarding pass.
+  Depth: paper things (cards, the pass) get a border; physical things (envelopes) get a shadow.
+*/
+
+/* Awesome Serif (Nicky Laatz) is a licensed font, served from /public/fonts. */
+@font-face {
+  font-family: 'Awesome Serif Italic Extra Tall';
+  src: url('/fonts/AwesomeSerifItalic-ExtraTall.otf') format('opentype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Awesome Serif Italic';
+  src: url('/fonts/AwesomeSerifItalic-Regular.otf') format('opentype');
+  font-display: swap;
+}
+
+:root {
+  --bg: #1f3e30; /* the tartan's average colour, shown while it loads */
+  --cream: #fff2d1;
+  --on-dark: #ffffff;
+  --on-dark-soft: rgba(255, 242, 209, 0.88);
+  --card: #ffffff;
+  --border: #eadfce;
+  --ink: #22302a;
+  --muted: #56635c;
+  --brand: #a11d2f;
+  --brand-hover: #86182a;
+  --pine: #1e5236;
+  --gold: #c9962f;
+  --accent: var(--brand);
+
+  --display: 'Awesome Serif Italic Extra Tall', 'Awesome Serif Italic', Georgia, serif;
+  --serif: 'Awesome Serif Italic', Georgia, serif;
+  --hand: 'Indie Flower', 'Comic Sans MS', cursive;
+  --print: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Indie Flower has one weight. This outline, in the text's own colour, makes it bolder.
+     0 = the original thin font; 0.04em is about as heavy as it looks good. */
+  --hand-bold: 0.03em;
+
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-md: 1.25rem;
+  --fs-lg: 1.5625rem;
+  --fs-xl: 1.953rem;
+  --fs-2xl: 2.441rem;
+  --fs-3xl: 3.052rem;
+  --fs-title: 2.5rem; /* the serif runs small for its size: it's very condensed */
+  --fs-story: clamp(2.5rem, 11.5vw, 3rem);
+  --fs-hero: clamp(3rem, 15vw, 4rem);
+
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+
+  --z-backdrop: 0;
+  --z-page: 1;
+  --z-controls: 3;
+  --z-confetti: 4;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-press: 150ms;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+
+body {
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--on-dark);
+  font-family: var(--hand);
+  font-size: 18px;
+  line-height: 1.5;
+  -webkit-text-stroke: var(--hand-bold) currentColor;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip; /* the plane and the bursts fly past the edges without making the page scroll sideways */
+}
+
+button { font: inherit; color: inherit; }
+svg { flex: none; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+.page {
+  position: relative;
+  z-index: var(--z-page);
+  max-width: 600px;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  margin: 0 auto;
+  padding: max(88px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
+    max(48px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+}
+
+/* every screen sits in the middle, horizontally and vertically */
+.screen { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; text-align: center; }
+.enter { animation: rise 200ms var(--ease-out) both; }
+
+/* ── type ── */
+.display,
+.title,
+.kicker,
+.story-line,
+.caption,
+.day-name {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  color: var(--on-dark);
+  text-wrap: balance;
+  -webkit-text-stroke: 0; /* a real font, no faux bold */
+}
+.display { font-size: var(--fs-hero); line-height: 1.1; }
+.title { font-size: var(--fs-title); line-height: 1.05; }
+.lede { margin: 0 auto; color: var(--on-dark-soft); max-width: 65ch; text-wrap: pretty; }
+.muted { margin: 0; color: var(--muted); }
+.small { font-size: var(--fs-sm); }
+.hand { margin: 0; font-size: var(--fs-lg); line-height: 1.35; color: var(--on-dark-soft); }
+.signoff { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--on-dark); }
+
+/* ── buttons ── */
+.btn {
+  appearance: none;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: var(--r-md);
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  line-height: 1.25;
+  -webkit-text-stroke: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--t-press) ease-out, scale var(--t-press) ease-out;
+}
+.btn.trailing-icon { padding-right: 18px; }
+.btn:active:not(:disabled) { scale: 0.97; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.primary { background: var(--brand); color: #fff; }
+@media (hover: hover) {
+  .btn.primary:hover:not(:disabled) { background: var(--brand-hover); }
+}
+
+/* ── tartan and starbursts (decorative, never take a tap) ── */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-backdrop);
+  overflow: hidden;
+  background: var(--bg) url('/tartan.jpg') center / cover no-repeat;
+  pointer-events: none;
+  user-select: none;
+}
+/* a phone-shaped stage, so the bursts sit where the design put them on any screen */
+.bursts {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: min(100%, 64dvh);
+  translate: -50% 0;
+  container-type: size;
+}
+.burst {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(100cqw * 589.53 / 402);
+  aspect-ratio: 589.53 / 580.7;
+  display: grid;
+  place-items: center;
+  translate: calc(var(--x) * 100cqw / 402) calc(var(--y) * 100cqh / 874);
+  transition:
+    translate 1100ms cubic-bezier(0.65, 0, 0.35, 1),
+    scale 500ms var(--ease-out),
+    color 700ms ease-out;
+}
+.burst.gone { scale: 0; transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1), ease-in, ease-out; }
+/* a slow sway, not a spin: the bursts keep the outline the design gave them */
+.burst svg { width: 81.87%; overflow: visible; rotate: -15.29deg; animation: sway 9s ease-in-out infinite alternate; }
+.burst:nth-child(2) svg { animation-duration: 11s; animation-direction: alternate-reverse; }
+.burst path { fill: currentColor; }
+
+/* music on/off */
+.sound {
+  appearance: none;
+  position: fixed;
+  top: max(54px, env(safe-area-inset-top));
+  right: max(26px, env(safe-area-inset-right));
+  z-index: var(--z-controls);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: scale var(--t-press) ease-out;
+}
+.sound:active { scale: 0.97; }
+
+/* ── the intro: a big "Well" up top, one line in the middle, word by word ── */
+.not-yet { visibility: hidden; } /* words keep their space before they appear, so nothing shifts */
+.line { animation: lineIn 700ms var(--ease-out) both; }
+.word { display: inline-block; animation: wordIn 420ms var(--ease-out) both; }
+.word.not-yet { animation: none; }
+.story {
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  gap: 28px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.story-top { min-height: 88px; }
+.kicker { margin-top: 24px; font-size: var(--fs-hero); line-height: 1.35; color: var(--kicker); transition: color 700ms ease-out; }
+.story-line { font-size: var(--fs-story); line-height: 1; }
+.story-foot { display: flex; flex-direction: column; align-items: center; gap: 28px; }
+.story .signoff { font-size: var(--fs-lg); }
+
+/* ── envelopes ── */
+.table-screen .title { min-height: 2.1em; display: grid; align-items: end; }
+.table-screen .lede { min-height: 3em; }
+.table-action { min-height: 48px; display: flex; justify-content: center; }
+.table {
+  --w: min(calc((100vw - 48px - 24px) / 3), 150px);
+  position: relative;
+  isolation: isolate;
+  height: calc(var(--w) * 0.7 + 48px);
+  margin: 8px 0 4px;
+}
+.envelope {
+  --ly: 0px;
+  position: absolute;
+  top: 24px;
+  left: calc(50% - (var(--n) * var(--w) + (var(--n) - 1) * 12px) / 2);
+  width: var(--w);
+  aspect-ratio: 10 / 7;
+  padding: 0;
+  border: 0;
+  background: none;
+  isolation: isolate;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transform: translate(calc(var(--slot) * (var(--w) + 12px)), var(--ly));
+  transition:
+    transform 400ms cubic-bezier(0.45, 0, 0.25, 1),
+    opacity 300ms ease-out,
+    scale var(--t-press) ease-out;
+}
+.envelope:disabled { cursor: default; }
+.envelope:active:not(:disabled) { scale: 0.97; }
+.envelope.up { --ly: -26px; z-index: 1; }
+.envelope.down { --ly: 10px; }
+.envelope.selected { --ly: -16px; }
+.envelope.dim { opacity: 0.55; }
+
+/* parts, back to front */
+.envelope > span { position: absolute; }
+.env-back {
+  z-index: 1;
+  inset: 0;
+  border-radius: var(--r-md);
+  background: #8e1828;
+  box-shadow: 0 10px 20px -10px rgba(80, 20, 20, 0.55);
+}
+.env-letter {
+  z-index: 2;
+  left: 9%; right: 9%; top: 10%; bottom: 8%;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  background: #fffdf8;
+  font-size: calc(var(--w) * 0.22);
+  color: var(--pine);
+  transition: transform 450ms var(--ease-out) 150ms;
+}
+.env-front {
+  z-index: 3;
+  inset: 0;
+  border-radius: var(--r-md);
+  background:
+    radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.18) 0 2px, transparent 3px) 0 0 / 14px 14px,
+    #b52638;
+  clip-path: polygon(0 32%, 50% 68%, 100% 32%, 100% 100%, 0 100%);
+}
+.env-flap {
+  z-index: 4;
+  inset: 0 0 auto 0;
+  height: 64%;
+  border-radius: var(--r-md) var(--r-md) 0 0;
+  background: #c4313f;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top;
+  transition: transform 400ms var(--ease-out);
+}
+.env-seal {
+  z-index: 5;
+  left: 50%; top: 64%;
+  translate: -50% -50%;
+  width: 28px; height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #fff8e8;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35), 0 2px 4px rgba(0, 0, 0, 0.25);
+  transition: opacity 200ms ease-out;
+}
+.envelope.selected .env-back { box-shadow: 0 0 0 3px var(--gold), 0 14px 24px -10px rgba(80, 20, 20, 0.6); }
+@media (hover: hover) {
+  .envelope:not(:disabled):hover .env-back { box-shadow: 0 0 0 3px var(--gold), 0 10px 20px -10px rgba(80, 20, 20, 0.55); }
+}
+.envelope.opening .env-flap { z-index: 1; transform: rotateX(180deg); }
+.envelope.opening .env-seal { opacity: 0; }
+
+/* ── the flight: the plane writes a heart right over the tartan, no sky behind it ── */
+.sky {
+  position: relative;
+  container-type: inline-size;
+  isolation: isolate;
+  /* as big as fits with the caption and button still on screen */
+  width: min(100%, 400px, calc((100dvh - 300px) * 320 / 450));
+  aspect-ratio: 320 / 450;
+  margin: 0 auto;
+  user-select: none;
+}
+/* the plane flies in from off-screen and out again, so nothing clips it to a box */
+.sky-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.smoke { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.92; }
+.heart-fill {
+  fill: var(--brand);
+  fill-opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill-opacity 600ms ease-out;
+}
+.sky.stage-drop .heart-fill,
+.sky.stage-open .heart-fill { fill-opacity: 0.9; animation: heartbeat 1.1s ease-in-out 500ms 3; }
+.plane .body { fill: #fff; stroke: var(--ink); stroke-width: 1.2; }
+.plane .wing { fill: var(--brand); stroke: var(--ink); stroke-width: 1; }
+.plane .window { fill: #9cc3e0; }
+.nav-light { animation: blink 0.9s steps(2, jump-none) infinite; }
+.nav-light.port { fill: #ff6464; }
+.nav-light.starboard { fill: #6cf59a; animation-delay: 0.45s; }
+
+/* the envelope floats down under a candy-cane parachute, lands, and the chute drifts off */
+.airdrop {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  width: 58cqw;
+  translate: -50% 0;
+  transform-origin: 50% -22cqw;
+  animation: drop 2200ms linear both;
+}
+.airdrop .envelope.big { --w: 58cqw; }
+.chute { position: absolute; left: 0; bottom: 100%; width: 100%; }
+.chute .lines { fill: none; stroke: #f6efd9; stroke-width: 0.6; }
+.chute .canopy { stroke: #8e1828; stroke-width: 0.8; }
+.airdrop.landed .chute { animation: chute-away 1100ms ease-in forwards; }
+
+.caption { min-height: 1.2em; text-align: center; font-size: var(--fs-xl); line-height: 1.2; }
+
+/* the envelope, line and button sit on the big cream burst */
+.start-screen { align-items: center; gap: 0; padding-bottom: 6dvh; }
+.start-screen .hello { margin-bottom: clamp(40px, 15dvh, 136px); }
+.start-screen .lede { margin-top: 32px; color: var(--muted); }
+.start-screen .btn { margin-top: 16px; }
+.reveal-action { min-height: 48px; }
+.envelope.big {
+  --w: min(250px, 68vw);
+  position: relative;
+  top: auto;
+  left: auto;
+  cursor: default;
+  transform: none;
+  transition: none;
+}
+.envelope.big .env-seal { width: 46px; height: 46px; }
+.envelope.big .env-seal svg { width: 22px; height: 22px; }
+.envelope.big .env-letter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  padding-top: 6%;
+}
+.envelope.big .env-flap { transition-duration: 450ms; }
+/* no peeking: the city is invisible until the flap opens */
+.envelope.big:not(.opening) .env-letter > * { visibility: hidden; }
+.envelope.big.opening .env-letter { transform: translateY(-64%); transition: transform 800ms var(--ease-out) 350ms; }
+.letter-city { font-family: var(--display); font-size: calc(var(--w) * 0.2); line-height: 1; color: var(--accent); -webkit-text-stroke: 0; }
+.letter-country { font-size: calc(var(--w) * 0.075); color: var(--muted); }
+
+/* ── the plans ── */
+.plans-head { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.plans-head .stamp { order: -1; }
+.stamp {
+  flex: none;
+  width: 76px;
+  height: 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--accent);
+  outline: 4px solid var(--card);
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+  color: var(--accent);
+  letter-spacing: 0.05em;
+  user-select: none;
+  rotate: 4deg;
+  animation: stamp 250ms var(--ease-out) both;
+}
+.stamp span { font-size: var(--fs-sm); white-space: nowrap; }
+.stamp small { font-size: 12px; }
+.day { display: flex; flex-direction: column; gap: 8px; }
+.day-name { margin-top: 12px; font-size: var(--fs-2xl); line-height: 1.1; color: var(--cream); }
+.itinerary { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.stop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  color: var(--ink);
+}
+.stop + .stop::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -15px;
+  height: 14px;
+  translate: -1px 0;
+  border-left: 2px dashed rgba(255, 242, 209, 0.6);
+}
+.when { font-size: var(--fs-sm); color: var(--muted); }
+.what { line-height: 1.35; }
+
+/* ── the dates ── */
+.weekends { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.weekend {
+  appearance: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 12px;
+  border: 2px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color var(--t-press) ease-out, background-color var(--t-press) ease-out, scale var(--t-press) ease-out;
+}
+.weekend:active { scale: 0.97; }
+.weekend.selected { border-color: var(--brand); background: #fdf5f5; }
+@media (hover: hover) {
+  .weekend:not(.selected):hover { border-color: var(--muted); }
+}
+.weekend-label { white-space: nowrap; font-size: var(--fs-md); }
+.weekend-label svg { position: absolute; top: 8px; left: 8px; }
+.weekend .muted { font-size: var(--fs-sm); }
+
+/* ── the boarding pass: printed, so it gets Inter ── */
+.pass {
+  display: grid;
+  grid-template-columns: 1fr 88px;
+  margin: 8px 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--print);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  -webkit-text-stroke: 0; /* Inter has a real bold, so no outline here */
+}
+.pass-main { display: flex; flex-direction: column; gap: 16px; padding: 20px; }
+.pass-top { padding-bottom: 12px; border-bottom: 1px dashed var(--border); }
+.pass-brand,
+.pass-k {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pass-brand { font-weight: 700; color: var(--accent); }
+.pass-k { color: var(--muted); }
+.pass-route { display: flex; justify-content: space-between; align-items: center; }
+.pass-route > div { display: flex; flex-direction: column; }
+.pass-route .right { text-align: right; }
+.pass-code { font-weight: 700; font-size: 34px; line-height: 1.1; letter-spacing: -0.01em; color: var(--ink); }
+.pass-plane { display: grid; color: var(--accent); }
+.pass-v { display: block; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.pass-v.strong { font-size: 14px; font-weight: 600; line-height: 1.35; letter-spacing: 0.01em; color: var(--ink); }
+.pass-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pass-first { padding-top: 12px; border-top: 1px dashed var(--border); }
+.pass-first .pass-v.strong { font-weight: 500; letter-spacing: 0; text-transform: none; }
+.pass-stub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 20px 12px;
+  border-left: 2px dashed var(--border);
+  background: repeating-linear-gradient(-45deg, #fff 0 9px, #f6dadd 9px 18px);
+}
+.pass-stub::before,
+.pass-stub::after {
+  content: '';
+  position: absolute;
+  left: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+.pass-stub::before { top: -10px; }
+.pass-stub::after { bottom: -10px; }
+.pass-gate { display: grid; color: var(--accent); }
+.barcode {
+  width: 100%;
+  height: 70px;
+  margin-top: auto;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 11px, transparent 11px 12px);
+}
+
+/* ── confetti ── */
+.confetti { position: fixed; inset: 0; z-index: var(--z-confetti); overflow: hidden; pointer-events: none; }
+.confetti span {
+  position: absolute;
+  top: -20px;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  animation-name: fall;
+  animation-timing-function: cubic-bezier(0.3, 0.4, 0.6, 1);
+  animation-fill-mode: both;
+}
+
+/* Entrances animate `translate` and `scale` (not `transform`) so a finished
+   entrance never overrides the press scale or an element's own rotation. */
+@keyframes rise { from { opacity: 0; translate: 0 8px; } }
+@keyframes wordIn { from { opacity: 0; translate: 0 6px; filter: blur(3px); } }
+@keyframes lineIn { from { opacity: 0; translate: 0 10px; filter: blur(4px); } }
+@keyframes stamp { from { opacity: 0; scale: 1.3; } }
+@keyframes fall { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(var(--drift), 105vh) rotate(calc(var(--rot) + 540deg)); opacity: 0.9; } }
+@keyframes sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes heartbeat { 30% { scale: 1.06; } 60% { scale: 0.98; } }
+@keyframes drop {
+  0% { transform: translateY(-110cqw) rotate(-12deg); }
+  30% { transform: translateY(-72cqw) rotate(9deg); }
+  55% { transform: translateY(-37cqw) rotate(-7deg); }
+  78% { transform: translateY(-12cqw) rotate(4deg); }
+  92% { transform: translateY(0) rotate(-1.5deg); }
+  100% { transform: none; }
+}
+@keyframes chute-away { to { transform: translate(-48cqw, -40cqw) rotate(-28deg); opacity: 0; } }
+
+/* Reduced motion: everything renders in its final state. Looping animations are removed, not sped up. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .confetti { display: none; }
+}
+
+/* read by screen readers, not shown (the opened letter is the visual reveal) */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
